@@ -1,0 +1,1018 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dantewada - Google Maps Style</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,500,0,0">
+  <style>
+    :root {
+      --panel-bg: #f8f9fa;
+      --card-bg: #ffffff;
+      --text: #202124;
+      --muted: #5f6368;
+      --border: #dadce0;
+      --chip: #ffffff;
+      --chip-border: #d2d5d9;
+      --shadow: 0 1px 3px rgba(60, 64, 67, 0.3), 0 4px 8px rgba(60, 64, 67, 0.15);
+      --accent: #1a73e8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      font-family: Roboto, Arial, sans-serif;
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .app {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: #e5e8eb;
+    }
+
+    #map {
+      position: absolute;
+      inset: 0;
+    }
+
+    .map-fallback-frame {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+
+    .map-fallback-frame iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      pointer-events: auto;
+    }
+
+    .map-fallback-mask {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 190px;
+      height: 42px;
+      background: var(--panel-bg);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .map-nav {
+      position: absolute;
+      top: 10px;
+      right: 14px;
+      z-index: 28;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      max-width: 62vw;
+    }
+
+    .map-nav a {
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 18px;
+      padding: 7px 11px;
+      text-decoration: none;
+      color: #202124;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow);
+    }
+
+    .sidebar {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 420px;
+      max-width: calc(100vw - 24px);
+      height: 100%;
+      background: var(--panel-bg);
+      box-shadow: 2px 0 10px rgba(0, 0, 0, 0.2);
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.25s ease;
+    }
+
+    .sidebar.collapsed {
+      transform: translateX(-100%);
+    }
+
+    .open-sidebar-btn {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      z-index: 26;
+      width: 44px;
+      height: 44px;
+      border-radius: 22px;
+      border: 1px solid var(--border);
+      background: #fff;
+      box-shadow: var(--shadow);
+      font-size: 22px;
+      cursor: pointer;
+      display: none;
+    }
+
+    .open-sidebar-btn.show {
+      display: inline-grid;
+      place-items: center;
+    }
+
+    .search-wrap {
+      padding: 12px;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .search-tools {
+      margin-top: 8px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .tool-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 16px;
+      padding: 6px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      color: #3c4043;
+      font-weight: 500;
+    }
+
+    .tool-btn.active {
+      border-color: #aecbfa;
+      background: #e8f0fe;
+      color: #185abc;
+    }
+
+    .search-bar {
+      display: grid;
+      grid-template-columns: 40px 1fr 40px 40px;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      min-height: 52px;
+      box-shadow: var(--shadow);
+      background: #fff;
+    }
+
+    .icon-btn {
+      border: none;
+      background: transparent;
+      font-size: 20px;
+      cursor: pointer;
+      color: #5f6368;
+      height: 40px;
+      width: 40px;
+      border-radius: 20px;
+      margin: 0 auto;
+    }
+
+    .icon-btn:hover {
+      background: #f1f3f4;
+    }
+
+    .search-input {
+      border: none;
+      outline: none;
+      font-size: 24px;
+      line-height: 1;
+      color: #3c4043;
+      font-weight: 500;
+      width: 100%;
+      padding-right: 8px;
+    }
+
+    .side-scroll {
+      overflow: auto;
+      padding-bottom: 20px;
+    }
+
+    .cover {
+      height: 140px;
+      background: linear-gradient(120deg, #97c4d1, #7da29c 55%, #9eb27f);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section {
+      background: #fff;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .title {
+      margin: 0;
+      font-size: 42px;
+      font-weight: 500;
+      line-height: 1.1;
+    }
+
+    .subtitle {
+      margin: 4px 0;
+      color: #5f6368;
+      font-size: 18px;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+      text-align: center;
+      padding-top: 14px;
+    }
+
+    .action {
+      display: grid;
+      gap: 6px;
+      justify-items: center;
+      font-size: 14px;
+      color: #1f1f1f;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .action .dot {
+      width: 52px;
+      height: 52px;
+      border-radius: 26px;
+      background: #d9edf7;
+      display: grid;
+      place-items: center;
+    }
+
+    .action.primary .dot {
+      background: #0b8494;
+      color: #fff;
+    }
+
+    .action-icon {
+      font-family: "Material Symbols Outlined", sans-serif;
+      font-size: 24px;
+      line-height: 1;
+      color: #0f5f75;
+    }
+
+    .action.primary .action-icon {
+      color: #fff;
+    }
+
+    .quick-title {
+      margin: 0 0 12px;
+      font-size: 34px;
+      font-weight: 500;
+    }
+
+    .facts {
+      margin: 0;
+      color: #3c4043;
+      font-size: 20px;
+      line-height: 1.4;
+    }
+
+    .more {
+      color: var(--accent);
+      font-weight: 500;
+      font-size: 18px;
+      text-decoration: none;
+    }
+
+    .photo-card {
+      margin-top: 12px;
+      height: 120px;
+      border-radius: 12px;
+      background: linear-gradient(130deg, #6b7f57, #3f6d5a, #72896e);
+      display: grid;
+      align-items: end;
+      padding: 12px;
+      color: #fff;
+      font-size: 20px;
+      font-weight: 500;
+    }
+
+
+    .details-card {
+      position: absolute;
+      top: 165px;
+      left: 430px;
+      z-index: 14;
+      width: 300px;
+      max-height: 76vh;
+      overflow: auto;
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      padding: 16px;
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .card-head h3 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 500;
+    }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .mini-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #f8f9fa;
+      padding: 8px;
+      font-size: 13px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .mini-item.active {
+      border-color: #8ab4f8;
+      box-shadow: inset 0 0 0 1px #8ab4f8;
+      background: #e8f0fe;
+    }
+
+    .dir-box {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      margin-top: 10px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .dir-box input,
+    .dir-box select {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 10px;
+      font: inherit;
+      width: 100%;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      background: #fff;
+      cursor: pointer;
+      font-weight: 500;
+      text-decoration: none;
+      color: #202124;
+      font-size: 13px;
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .hint {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      min-height: 15px;
+    }
+
+    .api-error {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      z-index: 30;
+      max-width: 360px;
+      background: rgba(255, 255, 255, 0.97);
+      border: 1px solid #f3c7c7;
+      color: #8a2d2d;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      box-shadow: var(--shadow);
+      display: none;
+    }
+
+    @media (max-width: 1200px) {
+      .details-card {
+        left: 16px;
+        top: 500px;
+        width: min(300px, calc(100vw - 32px));
+      }
+
+    }
+
+    @media (max-width: 900px) {
+      .map-nav {
+        top: 8px;
+        left: 8px;
+        right: 8px;
+        max-width: none;
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        padding-bottom: 2px;
+        scrollbar-width: none;
+      }
+
+      .map-nav::-webkit-scrollbar {
+        display: none;
+      }
+
+      .sidebar {
+        width: 100%;
+        max-width: 100%;
+        height: 56vh;
+      }
+
+      .title {
+        font-size: 24px;
+      }
+
+      .subtitle {
+        font-size: 14px;
+      }
+
+      .quick-title {
+        font-size: 24px;
+      }
+
+      .facts,
+      .more {
+        font-size: 16px;
+      }
+
+      .details-card {
+        top: auto;
+        bottom: 72px;
+        left: 10px;
+        width: min(340px, calc(100vw - 20px));
+        max-height: 44vh;
+      }
+
+      .search-input {
+        font-size: 16px;
+      }
+
+      .actions {
+        gap: 8px;
+      }
+
+      .action .dot {
+        width: 46px;
+        height: 46px;
+      }
+
+      .action-icon {
+        font-size: 21px;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .section {
+        padding: 14px 14px;
+      }
+
+      .quick-title {
+        font-size: 20px;
+      }
+
+      .facts {
+        font-size: 14px;
+      }
+
+      .search-tools {
+        flex-wrap: wrap;
+      }
+
+      .tool-btn {
+        flex: 1;
+        min-width: 120px;
+      }
+    }
+
+    @media (min-width: 1600px) {
+      .sidebar {
+        width: 480px;
+      }
+
+      .details-card {
+        left: 500px;
+        width: 340px;
+      }
+
+      .search-input {
+        font-size: 28px;
+      }
+    }
+
+    @media (min-width: 2200px) {
+      .sidebar {
+        width: 560px;
+      }
+
+      .details-card {
+        left: 580px;
+        width: 380px;
+      }
+
+      .map-nav a {
+        font-size: 16px;
+        padding: 10px 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div id="map"></div>
+    <nav class="map-nav">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+      <a href="signin.html">Sign In</a>
+      <a href="complaint.html">Complaint</a>
+      <a href="officer.html">Officer Desk</a>
+    </nav>
+
+    <aside class="sidebar">
+      <div class="search-wrap">
+        <div class="search-bar">
+          <button id="menuBtn" class="icon-btn" aria-label="menu">☰</button>
+          <input id="searchInput" class="search-input" value="Dantewada" aria-label="search">
+          <button id="searchBtn" class="icon-btn" aria-label="search">⌕</button>
+          <button id="clearSearchBtn" class="icon-btn" aria-label="clear">✕</button>
+        </div>
+        <div class="search-tools">
+          <button id="searchModeBtn" class="tool-btn active" type="button">Search Mode</button>
+          <button id="directionsModeBtn" class="tool-btn" type="button">Directions Mode</button>
+        </div>
+      </div>
+
+      <div class="side-scroll">
+        <div class="cover"></div>
+
+        <section class="section">
+          <h1 class="title">Dantewada</h1>
+          <div class="subtitle">दंतेवाड़ा</div>
+          <div class="subtitle">Chhattisgarh</div>
+
+          <div class="actions">
+            <div class="action primary" id="directionsQuick"><div class="dot"><span class="action-icon">directions</span></div><span>Directions</span></div>
+            <div class="action" id="saveQuick"><div class="dot"><span class="action-icon">bookmark</span></div><span>Save</span></div>
+            <div class="action" id="nearbyQuick"><div class="dot"><span class="action-icon">near_me</span></div><span>Nearby</span></div>
+            <div class="action" id="sendQuick"><div class="dot"><span class="action-icon">smartphone</span></div><span>Send</span></div>
+            <div class="action" id="shareQuick"><div class="dot"><span class="action-icon">share</span></div><span>Share</span></div>
+          </div>
+        </section>
+
+        <section class="section">
+          <h2 class="quick-title">Quick facts</h2>
+          <p class="facts">
+            Dantewada is a town and a municipality in the state of Chhattisgarh, India. It is the administrative
+            headquarters of Dantewada district.
+          </p>
+          <a class="more" href="https://en.wikipedia.org/wiki/Dantewada" target="_blank" rel="noopener">More</a>
+        </section>
+
+        <section class="section">
+          <h2 class="quick-title">Photos</h2>
+          <div class="photo-card">Photos</div>
+        </section>
+      </div>
+    </aside>
+
+    <button id="openSidebarBtn" class="open-sidebar-btn" type="button" aria-label="open sidebar">☰</button>
+
+    <section class="details-card">
+      <div class="card-head">
+        <h3>Map details</h3>
+        <button id="closeDetails" class="icon-btn" aria-label="close">✕</button>
+      </div>
+
+      <div class="mini-grid">
+        <div class="mini-item">Transit</div>
+        <div class="mini-item">Traffic</div>
+        <div class="mini-item">Biking</div>
+        <div class="mini-item">Terrain</div>
+        <div class="mini-item">Street View</div>
+        <div class="mini-item">Air Quality</div>
+      </div>
+
+      <h3 style="margin:0 0 8px;font-size:16px;">Map type</h3>
+      <div class="mini-grid" style="grid-template-columns:1fr 1fr;">
+        <div id="typeRoadmap" class="mini-item">Default</div>
+        <div id="typeSatellite" class="mini-item active">Satellite</div>
+      </div>
+
+      <div class="dir-box">
+        <h3 style="margin:0;font-size:16px;">Directions</h3>
+        <input id="originInput" type="text" placeholder="Enter starting location">
+        <select id="travelMode">
+          <option value="DRIVING">Driving</option>
+          <option value="WALKING">Walking</option>
+          <option value="BICYCLING">Bicycling</option>
+          <option value="TRANSIT">Transit</option>
+        </select>
+        <div class="row">
+          <button id="routeBtn" class="btn primary" type="button">Get Route</button>
+          <button id="clearRouteBtn" class="btn" type="button">Clear</button>
+          <a id="openGoogleMaps" class="btn" target="_blank" rel="noopener">Open in Google Maps</a>
+        </div>
+        <div id="statusText" class="hint"></div>
+      </div>
+    </section>
+
+    <div id="apiErrorBox" class="api-error"></div>
+  </div>
+
+  <script>
+    let map;
+    let marker;
+    let directionsService;
+    let directionsRenderer;
+    let mapReady = false;
+    let uiBound = false;
+    let primaryMode = "search";
+
+    const GOOGLE_MAPS_API_KEY = "YOUR_GOOGLE_MAPS_API_KEY";
+    const dantewada = { lat: 18.9, lng: 81.35 };
+    const dantewadaQuery = "Dantewada, Chhattisgarh";
+
+    function setStatus(msg) {
+      document.getElementById("statusText").textContent = msg || "";
+    }
+
+    function showApiError(msg) {
+      const box = document.getElementById("apiErrorBox");
+      box.textContent = msg;
+      box.style.display = "block";
+      setStatus(msg);
+    }
+
+    function renderFallbackMap() {
+      const mapEl = document.getElementById("map");
+      mapEl.innerHTML =
+        `<div class="map-fallback-frame">
+          <iframe title="Dantewada map fallback" loading="lazy" src="https://www.google.com/maps?q=${encodeURIComponent(dantewadaQuery)}&z=13&output=embed"></iframe>
+          <div class="map-fallback-mask" aria-hidden="true"></div>
+        </div>`;
+    }
+
+    function initMap() {
+      mapReady = true;
+      map = new google.maps.Map(document.getElementById("map"), {
+        center: dantewada,
+        zoom: 13,
+        mapTypeId: google.maps.MapTypeId.HYBRID,
+        clickableIcons: false,
+        gestureHandling: "greedy",
+        scrollwheel: true,
+        draggable: true,
+        zoomControl: true,
+        mapTypeControl: true,
+        streetViewControl: true,
+        fullscreenControl: true,
+        mapTypeControlOptions: {
+          style: google.maps.MapTypeControlStyle.HORIZONTAL_BAR,
+          position: google.maps.ControlPosition.TOP_RIGHT,
+          mapTypeIds: [google.maps.MapTypeId.ROADMAP, google.maps.MapTypeId.HYBRID]
+        }
+      });
+
+      marker = new google.maps.Marker({
+        position: dantewada,
+        map,
+        title: "Dantewada"
+      });
+
+      const infoWindow = new google.maps.InfoWindow({
+        content: "<strong>Dantewada</strong><br>Chhattisgarh, India"
+      });
+      infoWindow.open(map, marker);
+
+      directionsService = new google.maps.DirectionsService();
+      directionsRenderer = new google.maps.DirectionsRenderer({
+        map,
+        suppressMarkers: false
+      });
+
+      const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(dantewadaQuery)}`;
+      document.getElementById("openGoogleMaps").href = googleMapsUrl;
+
+      bindUI();
+      setStatus("Map loaded. Use directions, map type, or open in Google Maps.");
+    }
+
+    function bindUI() {
+      if (uiBound) return;
+      uiBound = true;
+
+      const sidebar = document.querySelector(".sidebar");
+      const menuBtn = document.getElementById("menuBtn");
+      const openSidebarBtn = document.getElementById("openSidebarBtn");
+      const originInput = document.getElementById("originInput");
+      const travelMode = document.getElementById("travelMode");
+      const routeBtn = document.getElementById("routeBtn");
+      const clearRouteBtn = document.getElementById("clearRouteBtn");
+      const searchInput = document.getElementById("searchInput");
+      const searchBtn = document.getElementById("searchBtn");
+      const clearSearchBtn = document.getElementById("clearSearchBtn");
+      const searchModeBtn = document.getElementById("searchModeBtn");
+      const directionsModeBtn = document.getElementById("directionsModeBtn");
+      const saveQuick = document.getElementById("saveQuick");
+      const nearbyQuick = document.getElementById("nearbyQuick");
+      const sendQuick = document.getElementById("sendQuick");
+      const shareQuick = document.getElementById("shareQuick");
+
+      function openExternalDirections(originValue) {
+        const base = "https://www.google.com/maps/dir/?api=1";
+        const destination = `destination=${encodeURIComponent(dantewadaQuery)}`;
+        const mode = `travelmode=${travelMode.value.toLowerCase()}`;
+        const origin = originValue ? `&origin=${encodeURIComponent(originValue)}` : "";
+        window.open(`${base}&${destination}&${mode}${origin}`, "_blank", "noopener");
+      }
+
+      function runDirectionsUsingCurrentLocation() {
+        if (navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(
+            (position) => {
+              const myOrigin = `${position.coords.latitude},${position.coords.longitude}`;
+              runDirections(myOrigin);
+            },
+            () => {
+              openExternalDirections("");
+              setStatus("Location permission denied. Opened directions in Google Maps.");
+            },
+            { enableHighAccuracy: true, timeout: 8000 }
+          );
+        } else {
+          openExternalDirections("");
+          setStatus("Geolocation not supported. Opened directions in Google Maps.");
+        }
+      }
+
+      function runDirections(originValue) {
+        const origin = (originValue || "").trim();
+        if (!origin) {
+          setStatus("Please enter a start location.");
+          return;
+        }
+
+        if (!mapReady || !directionsService) {
+          openExternalDirections(origin);
+          setStatus("Opened directions in Google Maps.");
+          return;
+        }
+
+        const request = {
+          origin,
+          destination: dantewada,
+          travelMode: google.maps.TravelMode[travelMode.value]
+        };
+
+        directionsService.route(request, (result, status) => {
+          if (status === "OK") {
+            directionsRenderer.setDirections(result);
+            setStatus("Route displayed successfully.");
+          } else {
+            setStatus("Could not fetch route. Please try a more specific location.");
+          }
+        });
+      }
+
+      function runSearch() {
+        const query = searchInput.value.trim();
+        if (!query) {
+          setStatus("Enter a location to search.");
+          return;
+        }
+        if (query.toLowerCase() === "dantewada") {
+          if (mapReady) {
+            map.panTo(dantewada);
+            map.setZoom(13);
+          } else {
+            window.open("https://www.google.com/maps/search/?api=1&query=Dantewada", "_blank", "noopener");
+          }
+          setStatus("Showing Dantewada.");
+          return;
+        }
+
+        if (!mapReady || !window.google || !google.maps || !google.maps.Geocoder) {
+          window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`, "_blank", "noopener");
+          setStatus("Opened search in Google Maps.");
+          return;
+        }
+
+        const geocoder = new google.maps.Geocoder();
+        geocoder.geocode({ address: query }, (results, status) => {
+          if (status === "OK" && results[0]) {
+            map.panTo(results[0].geometry.location);
+            map.setZoom(13);
+            setStatus("Location found.");
+          } else {
+            setStatus("Location not found.");
+          }
+        });
+      }
+
+      function setPrimaryMode(mode) {
+        primaryMode = mode;
+        searchModeBtn.classList.toggle("active", mode === "search");
+        directionsModeBtn.classList.toggle("active", mode === "directions");
+        setStatus(mode === "search" ? "Search mode selected." : "Directions mode selected.");
+      }
+
+      function runPrimaryAction() {
+        const query = searchInput.value.trim();
+        if (primaryMode === "search") {
+          runSearch();
+          return;
+        }
+
+        originInput.value = query;
+        if (query) {
+          runDirections(query);
+        } else {
+          runDirectionsUsingCurrentLocation();
+        }
+      }
+
+      menuBtn.addEventListener("click", () => {
+        sidebar.classList.add("collapsed");
+        openSidebarBtn.classList.add("show");
+      });
+
+      openSidebarBtn.addEventListener("click", () => {
+        sidebar.classList.remove("collapsed");
+        openSidebarBtn.classList.remove("show");
+      });
+
+      if (window.innerWidth <= 900) {
+        sidebar.classList.add("collapsed");
+        openSidebarBtn.classList.add("show");
+      }
+
+      document.getElementById("typeRoadmap").addEventListener("click", () => {
+        if (!mapReady) {
+          setStatus("Map type switch needs valid Google Maps API key.");
+          return;
+        }
+        map.setMapTypeId(google.maps.MapTypeId.ROADMAP);
+        document.getElementById("typeRoadmap").classList.add("active");
+        document.getElementById("typeSatellite").classList.remove("active");
+      });
+
+      document.getElementById("typeSatellite").addEventListener("click", () => {
+        if (!mapReady) {
+          setStatus("Map type switch needs valid Google Maps API key.");
+          return;
+        }
+        map.setMapTypeId(google.maps.MapTypeId.HYBRID);
+        document.getElementById("typeSatellite").classList.add("active");
+        document.getElementById("typeRoadmap").classList.remove("active");
+      });
+
+      document.getElementById("closeDetails").addEventListener("click", () => {
+        document.querySelector(".details-card").style.display = "none";
+      });
+
+      document.getElementById("directionsQuick").addEventListener("click", () => {
+        const typedOrigin = originInput.value.trim();
+        if (typedOrigin) {
+          runDirections(typedOrigin);
+          return;
+        }
+        runDirectionsUsingCurrentLocation();
+      });
+
+      saveQuick.addEventListener("click", () => {
+        window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(dantewadaQuery)}`, "_blank", "noopener");
+        setStatus("Opened Save location in Google Maps.");
+      });
+
+      nearbyQuick.addEventListener("click", () => {
+        window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("near " + dantewadaQuery)}`, "_blank", "noopener");
+        setStatus("Opened Nearby results in Google Maps.");
+      });
+
+      sendQuick.addEventListener("click", () => {
+        window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(dantewadaQuery)}`, "_blank", "noopener");
+        setStatus("Opened map link for sending.");
+      });
+
+      shareQuick.addEventListener("click", async () => {
+        const shareUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(dantewadaQuery)}`;
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: "Dantewada Map", url: shareUrl });
+            setStatus("Shared successfully.");
+            return;
+          } catch (e) {
+          }
+        }
+        if (navigator.clipboard) {
+          try {
+            await navigator.clipboard.writeText(shareUrl);
+            setStatus("Link copied to clipboard.");
+            return;
+          } catch (e) {
+          }
+        }
+        window.open(shareUrl, "_blank", "noopener");
+        setStatus("Opened share link.");
+      });
+
+      routeBtn.addEventListener("click", () => {
+        runDirections(originInput.value);
+      });
+
+      clearRouteBtn.addEventListener("click", () => {
+        if (mapReady && directionsRenderer) {
+          directionsRenderer.set("directions", null);
+        }
+        setStatus("Route cleared.");
+      });
+
+      searchBtn.addEventListener("click", runPrimaryAction);
+
+      searchInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          runPrimaryAction();
+        }
+      });
+
+      searchModeBtn.addEventListener("click", () => setPrimaryMode("search"));
+      directionsModeBtn.addEventListener("click", () => setPrimaryMode("directions"));
+
+      clearSearchBtn.addEventListener("click", () => {
+        searchInput.value = "";
+        if (mapReady) {
+          map.panTo(dantewada);
+          map.setZoom(13);
+        }
+        setStatus("Search cleared. Back to Dantewada.");
+      });
+
+      setPrimaryMode("search");
+    }
+
+    function loadGoogleMapsApi() {
+      if (!GOOGLE_MAPS_API_KEY || GOOGLE_MAPS_API_KEY === "YOUR_GOOGLE_MAPS_API_KEY") {
+        renderFallbackMap();
+        document.getElementById("openGoogleMaps").href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(dantewadaQuery)}`;
+        setStatus("Map is ready. Using fallback mode.");
+        bindUI();
+        return;
+      }
+
+      const script = document.createElement("script");
+      script.src = `https://maps.googleapis.com/maps/api/js?key=${GOOGLE_MAPS_API_KEY}&callback=initMap`;
+      script.async = true;
+      script.defer = true;
+      script.onerror = () => {
+        renderFallbackMap();
+        showApiError("Google Maps script failed to load. Check API key, referrer, billing, or internet.");
+        bindUI();
+      };
+      document.body.appendChild(script);
+    }
+
+    window.gm_authFailure = function () {
+      renderFallbackMap();
+      showApiError("Google Maps authentication failed. Enable billing and correct API restrictions.");
+      bindUI();
+    };
+
+    loadGoogleMapsApi();
+  </script>
+</body>
+</html>

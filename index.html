@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>District Complaint Box - Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;700&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="logo">
+        <div class="logo-mark">DC</div>
+        <span data-i18n="brand">जिला शिकायत बॉक्स</span>
+      </div>
+      <nav>
+        <a class="nav-link" href="index.html" data-i18n="navHome">होम</a>
+        <a class="nav-link" href="about.html" data-i18n="navAbout">अबाउट</a>
+        <a class="nav-link" href="contact.html" data-i18n="navContact">संपर्क</a>
+        <a class="nav-link" href="map.html" data-i18n="navMap">मैप</a>
+        <a class="nav-link" href="signin.html" data-i18n="navSignIn">साइन इन</a>
+        <a class="nav-link" href="complaint.html" data-i18n="navComplaint">कंप्लेंट बॉक्स</a>
+        <a class="nav-link" href="officer.html" data-i18n="navOfficer">अधिकारी डेस्क</a>
+      </nav>
+      <div class="lang-switch">
+        <button type="button" class="lang-btn" data-lang="hi">हिंदी</button>
+        <button type="button" class="lang-btn" data-lang="en">English</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <article class="card hero-card">
+          <div class="eyebrow" data-i18n="homeTag">जिला जन सेवा पोर्टल</div>
+          <h1 data-i18n="homeTitle">नागरिक शिकायतें दर्ज करें और उन्हें तुरंत संबंधित अधिकारी तक भेजें।</h1>
+          <p data-i18n="homeDesc">नागरिक SOI और शिकायत विवरण जमा कर सकते हैं। विभाग अनुसार रूटिंग और तुरंत अलर्ट सिमुलेशन उपलब्ध है।</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="complaint.html" data-i18n="ctaComplaint">शिकायत दर्ज करें</a>
+            <a class="btn btn-secondary" href="signin.html" data-i18n="ctaSignIn">साइन इन करें</a>
+          </div>
+        </article>
+        <aside class="card hero-metrics">
+          <h3>Live Metrics</h3>
+          <div class="metric-grid">
+            <div class="metric">
+              <strong data-metric="today">0</strong>
+              <span data-i18n="metric1Label">आज की शिकायतें</span>
+            </div>
+            <div class="metric">
+              <strong>00:12h</strong>
+              <span data-i18n="metric2Label">औसत प्रतिक्रिया</span>
+            </div>
+            <div class="metric">
+              <strong>8</strong>
+              <span data-i18n="metric3Label">विभाग</span>
+            </div>
+            <div class="metric">
+              <strong data-metric="resolved">0</strong>
+              <span data-i18n="metric4Label">इस सप्ताह निस्तारण</span>
+            </div>
+          </div>
+          <div class="qr-wrap">
+            <h3>Complaint Form QR</h3>
+            <div id="complaintQr"></div>
+            <p class="hint">Scan to open the complaint form instantly.</p>
+            <a id="qrComplaintLink" class="btn btn-secondary" href="complaint.html">Open Complaint Form</a>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container grid-3">
+        <article class="card tile">
+          <h3 data-i18n="feature1Title">तुरंत पंजीकरण</h3>
+          <p data-i18n="feature1Text">शिकायत नंबर तुरंत टाइमस्टैम्प के साथ बनता है।</p>
+        </article>
+        <article class="card tile">
+          <h3 data-i18n="feature2Title">विभाग रूटिंग</h3>
+          <p data-i18n="feature2Text">हर शिकायत संबंधित जिला विभाग में जाती है।</p>
+        </article>
+        <article class="card tile">
+          <h3 data-i18n="feature3Title">अलर्ट वर्कफ़्लो</h3>
+          <p data-i18n="feature3Text">अधिकारी के लिए ईमेल/SMS अलर्ट संदेश तुरंत बनते हैं।</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <span data-i18n="footerLine">जन शिकायत पोर्टल डेमो। केवल HTML, CSS, JS।</span>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script src="home.js"></script>
+</body>
+</html>

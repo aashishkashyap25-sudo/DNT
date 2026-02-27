@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>District Complaint Box - Sign In</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;700&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="logo">
+        <div class="logo-mark">DC</div>
+        <span data-i18n="brand">जिला शिकायत बॉक्स</span>
+      </div>
+      <nav>
+        <a class="nav-link" href="index.html" data-i18n="navHome">होम</a>
+        <a class="nav-link" href="about.html" data-i18n="navAbout">अबाउट</a>
+        <a class="nav-link" href="contact.html" data-i18n="navContact">संपर्क</a>
+        <a class="nav-link" href="map.html" data-i18n="navMap">मैप</a>
+        <a class="nav-link" href="signin.html" data-i18n="navSignIn">साइन इन</a>
+        <a class="nav-link" href="complaint.html" data-i18n="navComplaint">कंप्लेंट बॉक्स</a>
+        <a class="nav-link" href="officer.html" data-i18n="navOfficer">अधिकारी डेस्क</a>
+      </nav>
+      <div class="lang-switch">
+        <button type="button" class="lang-btn" data-lang="hi">हिंदी</button>
+        <button type="button" class="lang-btn" data-lang="en">English</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-title">
+      <h1 data-i18n="signinTitle">नागरिक साइन इन</h1>
+    </section>
+    <section class="section">
+      <article class="card tile" style="max-width:760px;margin:auto;">
+        <form id="signinForm">
+          <div class="split">
+            <div class="field">
+              <label for="lang">Language</label>
+              <select id="lang" required>
+                <option value="hi">Hindi</option>
+                <option value="en">English</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="contactNo">Contact Number</label>
+              <input id="contactNo" type="tel" pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile" required>
+            </div>
+          </div>
+          <div class="split">
+            <div class="field">
+              <label for="identity">Email or Username</label>
+              <input id="identity" required>
+            </div>
+            <div class="field">
+              <label for="password">Password</label>
+              <input id="password" type="password" minlength="6" required>
+            </div>
+          </div>
+          <div class="split">
+            <div class="field">
+              <label for="securityCode">Security Code: <span id="captchaCode"></span></label>
+              <input id="securityCode" required>
+            </div>
+            <div class="field">
+              <label for="otpField">OTP</label>
+              <input id="otpField" placeholder="Enter OTP after link">
+            </div>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn btn-secondary" id="sendOtp">Link with OTP</button>
+            <button type="submit" class="btn btn-primary">Login</button>
+            <button type="button" class="btn btn-secondary" id="googleSignin">Google Sign-In</button>
+          </div>
+          <div class="links-inline">
+            <a href="#" id="forgotPass">Forgot Password</a>
+            <a href="#" id="forgotUser">Forgot Username</a>
+            <a href="#" id="signupLink">Click here to Sign Up</a>
+          </div>
+          <div id="signinStatus" class="status"></div>
+        </form>
+      </article>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <span data-i18n="footerLine">जन शिकायत पोर्टल डेमो। केवल HTML, CSS, JS।</span>
+    </div>
+  </footer>
+  <script src="app.js"></script>
+  <script src="signin.js"></script>
+</body>
+</html>
